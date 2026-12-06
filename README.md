@@ -29,3 +29,25 @@ The examples are for education. Use synthetic fixtures in an environment you con
 - [OWASP Application Security Verification Standard](https://owasp.org/www-project-application-security-verification-standard/)
 
 Run `bash scripts/check-docs.sh` to validate the guide locally.
+
+## Posture Check Web App
+
+From the repository root, using Python 3.11 or later:
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements.txt
+python3 -m uvicorn app.main:app
+```
+
+Open http://127.0.0.1:8000, enter a public domain, and download the CISO
+report as Markdown or JSON after the check completes. Use the app for domains
+you own or are authorized to assess. It uses ordinary DNS lookups, HTTP GETs
+and a TLS handshake to observe publicly exposed configuration. The framework
+mappings describe observed evidence and support a broader compliance review.
+
+```sh
+python3 -m pytest -q
+bash scripts/check-docs.sh
+```

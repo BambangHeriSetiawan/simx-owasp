@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Domain posture check</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Domain posture check</h1>
+      <p>Review public TLS, HTTP headers and cookies, DNS records, and security.txt.</p>
+    </header>
+    <form id="scan">
+      <label for="domain">Domain name</label>
+      <div class="input-row">
+        <input id="domain" name="domain" placeholder="example.com" required autocomplete="off" spellcheck="false">
+        <button>Check posture</button>
+      </div>
+    </form>
+    <p id="status" role="status"></p>
+    <section id="results" hidden aria-labelledby="summary">
+      <div class="results-header">
+        <h2 id="summary"></h2>
+        <nav aria-label="Report downloads">
+          <a id="markdown">Download Markdown</a>
+          <a id="json">Download JSON</a>
+        </nav>
+      </div>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Posture findings">
+        <table>
+          <thead><tr><th>Finding</th><th>Status</th><th>Severity</th><th>Evidence and action</th><th>Frameworks</th></tr></thead>
+          <tbody id="findings"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
