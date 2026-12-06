@@ -7,8 +7,13 @@ from ..mapping import finding
 from ..models import CheckResult
 
 
-async def _tls_handshake(domain: str, ip: str) -> tuple[dict, str]:
+async def _tls_handshake(
+    domain: str, ip: str, *, minimum_version: ssl.TLSVersion | None = None,
+) -> tuple[dict, str]:
     context = ssl.create_default_context()
+    if minimum_version is not None:
+        context.minimum_version = minimum_version
+        context.set_ciphers("DEFAULT:@SECLEVEL=0")
     async with asyncio.timeout(CONNECT_TIMEOUT):
         _, writer = await asyncio.open_connection(
             ip, 443, ssl=context, server_hostname=domain,
@@ -20,6 +25,14 @@ async def _tls_handshake(domain: str, ip: str) -> tuple[dict, str]:
         finally:
             writer.close()
             await writer.wait_closed()
+
+
+async def _legacy_protocol(domain: str, ip: str) -> str | None:
+    try:
+        _, protocol = await _tls_handshake(domain, ip, minimum_version=ssl.TLSVersion.TLSv1)
+    except (OSError, ValueError):
+        return None
+    return protocol
 
 
 async def check_tls(domain: str, ip: str | None) -> CheckResult:
@@ -41,6 +54,13 @@ async def check_tls(domain: str, ip: str | None) -> CheckResult:
         ]
     except ssl.SSLCertVerificationError as exc:
         findings = [tls("TLS certificate", "fail", str(exc), "Install a trusted certificate valid for this hostname.")]
+    except ssl.SSLError as exc:
+        protocol = await _legacy_protocol(domain, ip) if ip is not None else None
+        if protocol in {"TLSv1", "TLSv1.1"}:
+            findings = [tls("Negotiated TLS protocol", "fail", f"Server only negotiates {protocol}",
+                            "Use TLS 1.2 or later.")]
+        else:
+            findings = [tls("TLS handshake", "fail", str(exc), "Check the server's TLS configuration.")]
     except (OSError, TimeoutError) as exc:
         findings = [tls("TLS handshake", "info", str(exc) or "TLS timed out.", "Check HTTPS availability.")]
     return CheckResult(check="tls", findings=findings)

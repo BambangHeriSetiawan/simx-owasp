@@ -3,10 +3,20 @@ import re
 
 from . import __version__, config
 from .mapping import OWASP_LINKS
-from .models import ScanResult
+from .models import Finding, ScanResult
 
 UNASSESSED = "_Not assessed by automated scan — owner: CISO_"
 TOKEN = re.compile(r"\{\{([A-Z0-9_]+)\}\}")
+
+STATUS_ORDER = {"fail": 0, "warn": 1, "info": 2, "pass": 3}
+SEVERITY_ORDER = {"high": 0, "medium": 1, "low": 2, "info": 3}
+
+
+def sort_findings(findings: list[Finding]) -> list[Finding]:
+    return sorted(findings, key=lambda f: (
+        STATUS_ORDER.get(f.status, len(STATUS_ORDER)),
+        SEVERITY_ORDER.get(f.severity, len(SEVERITY_ORDER)),
+    ))
 
 
 def _cell(value: str) -> str:
@@ -56,7 +66,7 @@ def render_markdown(result: ScanResult) -> str:
         "| Check | Finding | Status | Severity | Evidence | Recommendation | OWASP | Annex A |",
         "| --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
-    for f in findings:
+    for f in sort_findings(findings):
         cells = [f.check, f.title, f.status, f.severity, f.evidence, f.recommendation, ", ".join(f.owasp), ", ".join(f.iso)]
         appendix.append("| " + " | ".join(map(_cell, cells)) + " |")
     appendix.extend(["", "#### OWASP summary", ""])

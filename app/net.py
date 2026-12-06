@@ -4,6 +4,8 @@ import httpx
 
 from . import config, validation
 
+DEFAULT_PORTS = {"http": 80, "https": 443}
+
 
 @dataclass
 class Page:
@@ -20,14 +22,15 @@ async def safe_get(url: str, *, https_only: bool = False) -> Page:
             if (
                 target.scheme not in {"http", "https"}
                 or (https_only and target.scheme != "https")
-                or target.userinfo or target.port is not None
+                or target.userinfo
+                or target.port not in (None, DEFAULT_PORTS.get(target.scheme))
             ):
                 raise validation.UnsafeTargetError("Blocked redirect or unsupported URL.")
             host = validation.validate_domain(target.host)
             ip = await validation.resolve_and_check(host)
             if ip is None:
                 raise OSError("No reachable address was resolved.")
-            pinned = target.copy_with(host=ip)
+            pinned = target.copy_with(host=ip, port=None)
             timeout = httpx.Timeout(config.READ_TIMEOUT, connect=config.CONNECT_TIMEOUT)
             # Each hop has its own connection and receives no cookies from earlier hops.
             async with (
