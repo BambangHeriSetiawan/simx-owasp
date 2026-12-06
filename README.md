@@ -4,6 +4,17 @@ A developer and reviewer guide to the OWASP Top 10:2021. Start with the overview
 
 The examples are for education. Use synthetic fixtures in an environment you control and adapt the defensive snippets to your application's dependencies and deployment.
 
+# Fitur Utama
+- **OWASP Top 10:2021 Guide** (`docs/owasp-top-10/`): Panduan lengkap A01–A10 beserta CWE, skenario serangan,
+contoh kode rentan vs. aman, dan kontrol mitigasi.
+- **ISO/IEC 27001:2022 CISO Report Template** (`docs/iso-27001/ciso-report-template.md`): Template laporan
+CISO mencakup Clauses 4–10, 93 kontrol Annex A (2022), RTP, SoA, insiden, NC/CAPA, internal audit, management
+review, KPI/KRI, dan roadmap.
+- **Domain Posture Check Web App** (`app/`): Aplikasi FastAPI dengan proteksi SSRF untuk memeriksa TLS/SSL,
+HTTP security headers & cookie flags, DNS hygiene (SPF/DMARC/CAA), dan `security.txt`, lalu memetakan temuan
+ke OWASP Top 10:2021 & ISO/IEC 27001:2022 serta mengekspor laporan `.md` dan `.json`.
+
+
 ## Contents
 
 - [Overview and 2025 cross-reference](docs/owasp-top-10/00-overview.md)
